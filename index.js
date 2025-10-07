@@ -1,9 +1,9 @@
 import express from "express";
+import dotenv from "dotenv";
 import cors from "cors";
 import cookie_perser from "cookie-parser";
-import dotenv from "dotenv";
 import db_connect from "./lib/db.js";
-import authRouter from "./route/authRoute.js";
+import {authRouter} from "./route/authRoute.js";
 
 dotenv.config();
 const port = process.env.PORT ||8000;
@@ -15,10 +15,14 @@ app.use(cors({
 app.use(express.json());
 app.use(cookie_perser());
 
+app.use("/api/auth",authRouter)
+
+
+
 app.get("/",(req, res) => {
     res.send("server successfull runing");
 })
-app.use("/api/auth",authRouter)
+
 
 app.listen(port, () => {
     console.log('server runing on this port', port)

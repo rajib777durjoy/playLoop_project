@@ -1,15 +1,17 @@
-import upload_image_cloudinary from "../config/cloudinary";
-import Users from "../lib/userModel";
+import upload_image_cloudinary from "../config/cloudinary.js";
+import Users from "../lib/userModel.js";
 import validator from "validator";
 import bcrypt from "bcryptjs";
-import { genToken } from "../config/jwt";
+import { genToken } from "../config/jwt.js";
 
-export const signUp = async (req, res) => {
+export const signUp = async (req,res) => {
     try {
         const { userName, email, password } = req.body;
+        console.log("user data body:",req.body);
         let photoUrl;
-        if (req.file) {
-            photoUrl = await upload_image_cloudinary(req.file.path)
+        if (req?.file) {
+            // console.log('photoUrl:::',req?.file)
+            photoUrl = await upload_image_cloudinary(req?.file?.path)
         }
         const existUser = await Users.findOne({ email });
         if (existUser) {
@@ -24,6 +26,8 @@ export const signUp = async (req, res) => {
         const hashPassword = await bcrypt.hash(password, 10)
 
         const user = await Users.create({ userName, email, password: hashPassword, photoUrl })
+        //  res.status(200).send({message:'user create successful'});
+        //  console.log('user create::',user)
 
         const token = await genToken({ userName, email });
 
@@ -32,7 +36,7 @@ export const signUp = async (req, res) => {
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'strict',
             maxAge: 24 * 60 * 60 * 1000,
-        })
+        }).send(user)
     } catch (err) {
         console.log(err)
     }
@@ -41,7 +45,7 @@ export const signUp = async (req, res) => {
 export const signIn = async (req, res) => {
     try {
         const {email,password}= req.body;
-
+        console.log("email",email)
         const existUser = await Users.findOne({ email });
         if (!existUser){
             return res.status(400).send({ message: "user is Not found" })
@@ -50,6 +54,7 @@ export const signIn = async (req, res) => {
         if(!matchPassword){
             return res.status(400).send({message:'Incorrect Password'})
         }
+        console.log("matchPassword",matchPassword)
         const token = await genToken({ userName, email });
 
         res.cookie("token", token,{
@@ -57,7 +62,8 @@ export const signIn = async (req, res) => {
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'strict',
             maxAge: 24 * 60 * 60 * 1000,
-        })
+        }).send(matchPassword)
+        console.log('token',token)
     } catch (err) {
       return res.status(500).send({message:`signIn error_ ${err}`})
     }

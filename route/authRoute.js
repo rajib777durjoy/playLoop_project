@@ -1,10 +1,9 @@
 import express from "express";
-import upload from "../Middlewere/multer/js";
+import upload from "../Middlewere/multer.js";
 import { signIn, signOut, signUp } from "../controller/authController.js";
 
-const authRouter= express.Router();
+export const authRouter= express.Router();
 authRouter.post('/signup',upload.single("photoUrl"),signUp);
 authRouter.post('/signin',signIn);
 authRouter.get('signout',signOut);
 
-export default authRouter;

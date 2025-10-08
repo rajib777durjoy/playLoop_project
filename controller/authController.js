@@ -29,7 +29,7 @@ export const signUp = async (req,res) => {
         //  res.status(200).send({message:'user create successful'});
         //  console.log('user create::',user)
 
-        const token = await genToken({ userName, email });
+        const token = await genToken({email});
 
         res.cookie("token", token,{
             httpOnly: true,
@@ -44,9 +44,10 @@ export const signUp = async (req,res) => {
 
 export const signIn = async (req, res) => {
     try {
-        const {email,password}= req.body;
-        console.log("email",email)
-        const existUser = await Users.findOne({ email });
+        const {email,password}= req?.body;
+        // console.log("email signin::",email)
+        // console.log("email signin::",password)
+        const existUser = await Users.findOne({email});
         if (!existUser){
             return res.status(400).send({ message: "user is Not found" })
         }
@@ -55,15 +56,14 @@ export const signIn = async (req, res) => {
             return res.status(400).send({message:'Incorrect Password'})
         }
         console.log("matchPassword",matchPassword)
-        const token = await genToken({ userName, email });
-
-        res.cookie("token", token,{
+        const token = await genToken({email});
+        res.cookie("token",token,{
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'strict',
             maxAge: 24 * 60 * 60 * 1000,
-        }).send(matchPassword)
-        console.log('token',token)
+        }).send({message:'true'});
+        // console.log('token',token)
     } catch (err) {
       return res.status(500).send({message:`signIn error_ ${err}`})
     }

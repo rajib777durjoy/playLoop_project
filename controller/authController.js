@@ -78,20 +78,20 @@ export const signOut = async (req, res) => {
     }
 }
 
-export const googleAuth = async (req, res) => {
+export const googleAuth = async (req,res) => {
     try{
 
-    
     const { userName, email, photoUrl } = req.body;
-    let googlePhoto = photoUrl;
-    if (photoUrl) {
-        try {
-       googlePhoto = await upload_image_cloudinary(photoUrl)
+    let googlePhoto = photoUrl ;
+    // if (photoUrl) {
+    //     try {
+    //    googlePhoto = await upload_image_cloudinary(photoUrl)
 
-        } catch (err) {
-         console.log("cloudinary upload failed")
-        }
-    }
+    //     } catch (err) {
+    //      console.log("cloudinary upload failed")
+    //     }
+    // }
+
     const user = await Users.findOne({email});
     if(!user){
      await Users.create({userName,email,photoUrl:googlePhoto})

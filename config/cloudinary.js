@@ -12,7 +12,7 @@ import fs from "fs"
             return null
         }
         const result = await cloudinary.uploader.upload(filePath,{resource_type:'auto'});
-        console.log(result);
+        console.log('cloudinary Result::',result);
         fs.unlinkSync(filePath)
         return result.secure_url
     } catch (error) {

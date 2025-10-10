@@ -4,10 +4,10 @@ import validator from "validator";
 import bcrypt from "bcryptjs";
 import { genToken } from "../config/jwt.js";
 
-export const signUp = async (req,res) => {
+export const signUp = async (req, res) => {
     try {
         const { userName, email, password } = req.body;
-        console.log("user data body:",req.body);
+        console.log("user data body:", req.body);
         let photoUrl;
         if (req?.file) {
             // console.log('photoUrl:::',req?.file)
@@ -29,9 +29,9 @@ export const signUp = async (req,res) => {
         //  res.status(200).send({message:'user create successful'});
         //  console.log('user create::',user)
 
-        const token = await genToken({email});
+        const token = await genToken({ email });
 
-        res.cookie("token", token,{
+        res.cookie("token", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'strict',
@@ -44,28 +44,28 @@ export const signUp = async (req,res) => {
 
 export const signIn = async (req, res) => {
     try {
-        const {email,password}= req?.body;
+        const { email, password } = req?.body;
         // console.log("email signin::",email)
         // console.log("email signin::",password)
-        const existUser = await Users.findOne({email});
-        if (!existUser){
+        const existUser = await Users.findOne({ email });
+        if (!existUser) {
             return res.status(400).send({ message: "user is Not found" })
         }
-        const matchPassword= await bcrypt.compare(password,existUser.password)
-        if(!matchPassword){
-            return res.status(400).send({message:'Incorrect Password'})
+        const matchPassword = await bcrypt.compare(password, existUser.password)
+        if (!matchPassword) {
+            return res.status(400).send({ message: 'Incorrect Password' })
         }
-        console.log("matchPassword",matchPassword)
-        const token = await genToken({email});
-        res.cookie("token",token,{
+        console.log("matchPassword", matchPassword)
+        const token = await genToken({ email });
+        res.cookie("token", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'strict',
             maxAge: 24 * 60 * 60 * 1000,
-        }).send({message:'true'});
+        }).send(existUser);
         // console.log('token',token)
     } catch (err) {
-      return res.status(500).send({message:`signIn error_ ${err}`})
+        return res.status(500).send({ message: `signIn error_ ${err}` })
     }
 }
 
@@ -76,4 +76,40 @@ export const signOut = async (req, res) => {
     } catch (err) {
 
     }
+}
+
+export const googleAuth = async (req, res) => {
+    try{
+
+    
+    const { userName, email, photoUrl } = req.body;
+    let googlePhoto = photoUrl;
+    if (photoUrl) {
+        try {
+       googlePhoto = await upload_image_cloudinary(photoUrl)
+
+        } catch (err) {
+         console.log("cloudinary upload failed")
+        }
+    }
+    const user = await Users.findOne({email});
+    if(!user){
+     await Users.create({userName,email,photoUrl:googlePhoto})
+    }else{
+        if(!user.photoUrl && googlePhoto){
+         user.photoUrl = googlePhoto;
+         await user.save()
+        }
+    }
+     const token = await genToken({ email });
+        res.cookie("token", token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            maxAge: 24 * 60 * 60 * 1000,
+        }).send(user)
+    }catch(err){
+        res.status(404).send(err)
+    }
+
 }

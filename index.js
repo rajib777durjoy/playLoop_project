@@ -4,6 +4,7 @@ import cors from "cors";
 import cookie_perser from "cookie-parser";
 import db_connect from "./lib/db.js";
 import {authRouter} from "./route/authRoute.js";
+import userRoute from "./route/userRoute.js";
 
 dotenv.config();
 const port = process.env.PORT ||8000;
@@ -16,7 +17,7 @@ app.use(express.json());
 app.use(cookie_perser());
 
 app.use("/api/auth",authRouter)
-
+app.use("/api",userRoute)
 
 
 app.get("/",(req, res) => {

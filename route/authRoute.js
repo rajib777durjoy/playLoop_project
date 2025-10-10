@@ -5,5 +5,5 @@ import { signIn, signOut, signUp } from "../controller/authController.js";
 export const authRouter= express.Router();
 authRouter.post('/signup',upload.single("photoUrl"),signUp);
 authRouter.post('/signin',signIn);
-authRouter.get('signout',signOut);
+authRouter.get('/signout',signOut);
 

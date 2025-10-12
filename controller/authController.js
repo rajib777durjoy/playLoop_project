@@ -3,6 +3,7 @@ import Users from "../lib/userModel.js";
 import validator from "validator";
 import bcrypt from "bcryptjs";
 import { genToken } from "../config/jwt.js";
+import sendMail from "../config/sendMail.js";
 
 export const signUp = async (req, res) => {
     try {
@@ -29,7 +30,7 @@ export const signUp = async (req, res) => {
         //  res.status(200).send({message:'user create successful'});
         //  console.log('user create::',user)
 
-        const token = await genToken({ email });
+        const token = await genToken({userId:user._id});
 
         res.cookie("token", token, {
             httpOnly: true,
@@ -56,7 +57,7 @@ export const signIn = async (req, res) => {
             return res.status(400).send({ message: 'Incorrect Password' })
         }
         console.log("matchPassword", matchPassword)
-        const token = await genToken({ email });
+        const token = await genToken({userId:existUser._id});
         res.cookie("token", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
@@ -78,38 +79,84 @@ export const signOut = async (req, res) => {
     }
 }
 
-export const googleAuth = async (req,res) => {
-    try{
+export const googleAuth = async (req, res) => {
+    try {
 
-    const { userName, email, photoUrl } = req.body;
-    let googlePhoto = photoUrl ;
-    // if (photoUrl) {
-    //     try {
-    //    googlePhoto = await upload_image_cloudinary(photoUrl)
-
-    //     } catch (err) {
-    //      console.log("cloudinary upload failed")
-    //     }
-    // }
-
-    const user = await Users.findOne({email});
-    if(!user){
-     await Users.create({userName,email,photoUrl:googlePhoto})
-    }else{
-        if(!user.photoUrl && googlePhoto){
-         user.photoUrl = googlePhoto;
-         await user.save()
+        const { userName, email, photoUrl } = req.body;
+        let googlePhoto = photoUrl;
+        const user = await Users.findOne({ email });
+        if (!user) {
+            await Users.create({ userName, email, photoUrl: googlePhoto })
+        } else {
+            if (!user.photoUrl && googlePhoto) {
+                user.photoUrl = googlePhoto;
+                await user.save()
+            }
         }
-    }
-     const token = await genToken({ email });
+        const token = await genToken({userId:user._id});
         res.cookie("token", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'strict',
             maxAge: 24 * 60 * 60 * 1000,
         }).send(user)
-    }catch(err){
+    } catch (err) {
         res.status(404).send(err)
     }
 
+}
+
+export const sendOtp = async (req, res) => {
+    try {
+        const { email } = req.body;
+        const user = await Users.findOne({ email })
+        if (!user) {
+            return res.status(400).send({ message: "user is not found" })
+        }
+        const otp = await Math.floor(1000 + Math.random() * 9000).toString();
+            user.resetOtp = otp,
+            user.otpExpires = Date.now() + 5 * 60 * 1000,
+            user.isOtpVerifed = false
+
+        await user.save()
+        await sendMail(email, otp)
+
+        return res.status(200).send({ message: 'otp send successfully' })
+    } catch (err) {
+        return res.status(500).send({ message: `otp send error ${err}` })
+    }
+}
+
+export const verifyOtp = async (req, res) => {
+    try {
+        const { email, otp } = req.body;
+        const user = await Users.findOne({ email })
+        if (!user || user.resetOtp != otp || user.otpExpires < Date.now()) {
+            return res.status(400).send({ message: 'Invalid OTP' })
+        }
+        user.resetOtp = undefined,
+            user.otpExpires = undefined,
+            user.isOtpVerifed = true
+        await user.save()
+        return res.status(200).send({ message: "OTP verify successfully" })
+    } catch (err) {
+        return res.status(500).send({ message: `OTP send error ${err}` })
+    }
+}
+
+export const resetPassword = async (req, res) => {
+    try {
+        const { email, password } = req.body
+        const user = await Users.findOne({ email })
+        if (!user || !user.isOtpVerifed) {
+            return res.status(400).send({ message: "OTP verification required" })
+        }
+        const hashPassword = await bcrypt.hash(password, 10)
+        user.password = hashPassword,
+            user.isOtpVerifed = false
+        await user.save()
+        return res.status(200).send({ message: "password reset successfully" })
+    } catch (err) {
+        return res.status(500).send({ message: `reset password error ${err}` })
+    }
 }

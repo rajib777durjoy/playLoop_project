@@ -1,10 +1,12 @@
 import express from "express";
 import upload from "../Middlewere/multer.js";
-import { googleAuth, signIn, signOut, signUp } from "../controller/authController.js";
+import { googleAuth, resetPassword, sendOtp, signIn, signOut, signUp, verifyOtp } from "../controller/authController.js";
 
 export const authRouter= express.Router();
 authRouter.post('/signup',upload.single("photoUrl"),signUp);
 authRouter.post('/signin',signIn);
 authRouter.get('/signout',signOut);
-authRouter.post('/google',upload.single("photoUrl"),googleAuth);
-
+authRouter.post('/google',googleAuth);
+authRouter.post('/sendOtp',sendOtp)
+authRouter.post('/verifyOtp',verifyOtp)
+authRouter.post('/resetpassword',resetPassword)

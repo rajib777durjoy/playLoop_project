@@ -8,7 +8,7 @@ export const isAuth = async (req, res, next) => {
         }
         jwt.verify(token, process.env.SECRET_TOKEN_KEY, (error, decoded) => {
             if (error) return res.status(403).send({ message: "Invalid token" });
-            req.userEmail = decoded;
+            req.userId = decoded.userId;
         })
         next()
 

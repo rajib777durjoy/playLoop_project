@@ -79,22 +79,38 @@ export const signOut = async (req, res) => {
     }
 }
 
-export const googleAuth = async (req, res) => {
+export const googleAuth = async (req,res) => {
     try {
 
         const { userName, email, photoUrl } = req.body;
+        console.log("body",req.body)
         let googlePhoto = photoUrl;
-        const user = await Users.findOne({ email });
+        const user = await Users.findOne({email});
+      
         if (!user) {
-            await Users.create({ userName, email, photoUrl: googlePhoto })
+           const result= await Users.create({ userName, email, photoUrl: googlePhoto })
+           console.log("result::",result)
+            console.log('user_id_if:',result?._id);
+           const token = await genToken({userId:result?._id});
+            console.log("token_if::",token)
+            return res.cookie("token",token,{
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            maxAge: 24 * 60 * 60 * 1000,
+        }).send(result)
+
         } else {
             if (!user.photoUrl && googlePhoto) {
                 user.photoUrl = googlePhoto;
                 await user.save()
             }
         }
+        
+        
         const token = await genToken({userId:user._id});
-        res.cookie("token", token, {
+        console.log('token::',token)
+        res.cookie("token", token,{
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'strict',
@@ -105,6 +121,8 @@ export const googleAuth = async (req, res) => {
     }
 
 }
+
+
 
 export const sendOtp = async (req, res) => {
     try {

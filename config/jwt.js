@@ -4,6 +4,7 @@ dotenv.config();
 
 export const genToken = async (userInfo) => {
     const {userId}=userInfo;
+    console.log('JWT_userId',userId)
     const token = jwt.sign({userId}, process.env.SECRET_TOKEN_KEY, {
         expiresIn: "1d",
     })

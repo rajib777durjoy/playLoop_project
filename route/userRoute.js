@@ -1,7 +1,7 @@
 
 import express from "express";
 import { isAuth } from "../Middlewere/isAuth.js";
-import getCurrentUser, { createChannel, getChannelData, updateChannel } from "../controller/userController.js";
+import getCurrentUser,{ createChannel, getChannelData, updateChannel } from "../controller/userController.js";
 import upload from "../Middlewere/multer.js";
 
 const userRoute = express.Router();

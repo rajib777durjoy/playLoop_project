@@ -3,10 +3,10 @@ import upload_image_cloudinary from "../config/cloudinary.js";
 import Channel from "../lib/ChannelModel.js";
 import Users from "../lib/userModel.js"
 
-const getCurrentUser = async (req, res) => {
+const getCurrentUser = async (req,res) =>{
   try {
-    // console.log(req.userEmail)
-    const user = await Users.findOne({ email: req?.userEmail?.email }).select("-password");
+    console.log("userId::",req?.userId)
+    const user = await Users.findOne({_id:req?.userId});
     // console.log('user info::',user)
     if (!user) {
       return res.status(400).send({ message: "user is not valid" })
@@ -61,13 +61,13 @@ export const createChannel = async (req, res) => {
 export const getChannelData = async (req, res) => {
   try {
     const userId = req.userId
-    const Channel = await Channel.findOne({ owner: userId }).populate("owner")
-    console.log("channels::", Channel)
-    if (!Channel) {
+    const channel = await Channel.findOne({ owner: userId }).populate("owner")
+    console.log("channels::", channel)
+    if (!channel) {
       return res.status(404).send({ message: "Channel is not found" })
     }
 
-    return res.status(200).send(Channel)
+    return res.status(200).send(channel)
   } catch (err) {
     return res.status(500).send({ message: `Failed to get Channel error ${err}` })
   }
